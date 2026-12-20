@@ -1,7 +1,16 @@
 const byId = (id) => document.getElementById(id);
 const species = byId('species'), palette = byId('palette'), density = byId('density');
 const status = byId('status'), poster = byId('poster'), save = byId('save'), print = byId('print');
-const initialId = new URLSearchParams(location.search).get('species') || 'jacaranda-mimosifolia';
+const query = new URLSearchParams(location.search);
+const initialId = query.get('species') || 'jacaranda-mimosifolia';
+const speciesColor = byId('species-color'), speciesColorWrap = byId('species-color-wrap');
+speciesColor.checked = query.get('color') === 'especie';
+const mulberryStyle = {
+  'morus-alba': {label:'Morera blanca', light:'#286e98', dark:'#72c3ee'},
+  'morus-nigra': {label:'Morera negra', light:'#8d325b', dark:'#fa8fb9'},
+  'morus-alba-var-pendula': {label:'Morera péndula (var. de la blanca)', light:'#30744d', dark:'#7cddab'},
+  'morus-sp': {label:'Morus sin especie identificada', light:'#69656e', dark:'#c0b9c5'}
+};
 const palettes = {
   lila: { paper:'#f9f4ed', city:'#eeebe3', road:'#a6a0aa', edge:'#5c5369', ink:'#292134', accent:'#693688', park:'#612d83', street:'#8248ae' },
   mora: { paper:'#f9f4ed', city:'#eeebe3', road:'#a6a0aa', edge:'#65525d', ink:'#32242d', accent:'#743451', park:'#722344', street:'#914461' },
@@ -10,6 +19,16 @@ const palettes = {
 const count = new Intl.NumberFormat('es-AR', {minimumGroupingDigits: 1});
 for (const input of [palette, density]) input.addEventListener('change', render);
 species.addEventListener('change', loadSpecies);
+speciesColor.addEventListener('change', () => {
+  if (points?.entry.members) { setUrl(points.entry); render(); }
+});
+function setUrl(entry) {
+  const url = new URL(location.href);
+  url.searchParams.set('species',entry.id);
+  if (entry.members && speciesColor.checked) url.searchParams.set('color','especie');
+  else url.searchParams.delete('color');
+  history.replaceState(null,'',url);
+}
 print.addEventListener('click', () => window.print());
 save.addEventListener('click', () => {
   const svg = poster.querySelector('svg');
@@ -17,7 +36,7 @@ save.addEventListener('click', () => {
   const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], {type:'image/svg+xml;charset=utf-8'}));
   const link = document.createElement('a');
   link.href = url;
-  link.download = species.value + '-caba-a3.svg';
+  link.download = species.value + (points?.entry.members && speciesColor.checked ? '-por-especie' : '') + '-caba-a3.svg';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
@@ -48,16 +67,16 @@ async function loadSpecies() {
   poster.replaceChildren();
   status.textContent = 'Cargando puntos…';
   save.disabled = print.disabled = true;
-  const url = new URL(location.href); url.searchParams.set('species',entry.id);
-  history.replaceState(null,'',url);
+  speciesColorWrap.hidden = !entry.members;
+  setUrl(entry);
   try {
-    const [p,s] = await Promise.all(['parks','streets'].map(async layer => {
-      const parts = await Promise.all((entry.members || [entry]).filter(t => t[layer])
-        .map(t => json('./data/species/'+t.id+'-'+layer+'.json')));
-      return parts.flat();
+    const groups = await Promise.all((entry.members || [entry]).map(async t => {
+      const [p,s] = await Promise.all(['parks','streets'].map(layer => t[layer]
+        ? json('./data/species/'+t.id+'-'+layer+'.json') : []));
+      return {t,p,s};
     }));
     if (request !== id) return;
-    points = {entry,p,s}; render();
+    points = {entry,groups,p:groups.flatMap(g=>g.p),s:groups.flatMap(g=>g.s)}; render();
     save.disabled = print.disabled = false;
   } catch (error) { if (request === id) fail(error); }
 }
@@ -70,7 +89,8 @@ function esc(value) {
 }
 function render() {
   if (!points) return;
-  const {entry,p,s} = points;
+  const {entry,groups,p,s} = points;
+  const bySpecies = Boolean(entry.members && speciesColor.checked);
   const t = palettes[palette.value], radius = Number(density.value);
   const W=900,H=H_A3;
   const mx=53,my=259,mw=794,mh=801;
@@ -94,6 +114,18 @@ function render() {
   const outline=map.boundary.flat().map(ring=>pathLine(ring)+'Z').join('');
   const roads=map.streets.map(pathLine).join('');
   const dots=(data,r)=>data.map(([lat,lon])=>{const [x,y]=project(lon,lat);return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>';}).join('');
+  const styleFor = taxon => mulberryStyle[taxon.id] || {label:taxon.name,light:'#69656e',dark:'#c0b9c5'};
+  const colorFor = taxon => styleFor(taxon)[palette.value === 'atlas' ? 'dark' : 'light'];
+  const plot = bySpecies ? [...groups].sort((a,b)=>b.p.length+b.s.length-a.p.length-a.s.length)
+    .map(g => `<g fill="${colorFor(g.t)}"><g opacity=".80">${dots(g.s,radius*1.05)}</g><g opacity=".91">${dots(g.p,radius*1.38)}</g></g>`).join('')
+    : `<g fill="${t.street}" opacity=".76">${dots(s,radius*1.05)}</g>
+<g fill="${t.park}" opacity=".88">${dots(p,radius*1.38)}</g>`;
+  const legend = bySpecies ? groups.map((g,i) => {
+    const x = i%2 ? 460 : 61, y = i<2 ? 1136 : 1159;
+    return `<circle cx="${x}" cy="${y}" r="4" fill="${colorFor(g.t)}"/><text x="${x+13}" y="${y+5}" font-size="14">${esc(styleFor(g.t).label)} · ${count.format(g.p.length+g.s.length)}</text>`;
+  }).join('') : `<circle cx="61" cy="1142" r="4" fill="${t.street}"/><text x="74" y="1147" font-size="15">${count.format(s.length)} de vereda</text>
+<circle cx="264" cy="1142" r="4" fill="${t.park}"/><text x="277" y="1147" font-size="15">${count.format(p.length)} de espacios verdes</text>`;
+  const caveat = bySpecies ? 'Colores según el taxón del censo, no según el fruto. Cartografía: GCBA.' : 'Cartografía: Callejero y Perímetro de CABA (GCBA). Los puntos no representan un inventario actual.';
   const title = entry.id === 'jacaranda-mimosifolia' ? 'Jacarandás' : entry.id === 'moreras' ? 'Moreras' : entry.name;
   const titleSize = Math.max(25,Math.min(82,1240/title.length));
   poster.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="svg-title svg-desc" viewBox="0 0 ${W} ${H}" width="297mm" height="420mm" font-family="Georgia,serif">
@@ -109,16 +141,14 @@ function render() {
 <path d="${outline}" fill="${t.city}" fill-rule="evenodd"/>
 <path d="${roads}" fill="none" stroke="${t.road}" stroke-width=".48" stroke-opacity=".63" stroke-linejoin="round"/>
 <path d="${outline}" fill="none" stroke="${t.edge}" stroke-width="1.15"/>
-<g fill="${t.street}" opacity=".76">${dots(s,radius*1.05)}</g>
-<g fill="${t.park}" opacity=".88">${dots(p,radius*1.38)}</g>
+${plot}
 <g transform="translate(798 292)" fill="${t.ink}" stroke="${t.ink}">
 <path d="M0 36V8M-5 16L0 7 5 16" fill="none"/><text text-anchor="middle" y="0" font-family="sans-serif" font-size="11" stroke="none">N</text></g>
 <path d="M55 1111H845" stroke="${t.edge}" stroke-width=".7"/>
 <g font-family="sans-serif" fill="${t.ink}">
-<circle cx="61" cy="1142" r="4" fill="${t.street}"/><text x="74" y="1147" font-size="15">${count.format(s.length)} de vereda</text>
-<circle cx="264" cy="1142" r="4" fill="${t.park}"/><text x="277" y="1147" font-size="15">${count.format(p.length)} de espacios verdes</text>
+${legend}
 <text x="55" y="1185" font-size="12">Fuente: Buenos Aires Data · Arbolado lineal 2017–2018 y Arbolado en espacios verdes.</text>
-<text x="55" y="1205" font-size="12">Cartografía: Callejero y Perímetro de CABA (GCBA). Los puntos no representan un inventario actual.</text>
+<text x="55" y="1205" font-size="12">${caveat}</text>
 <text x="845" y="1223" text-anchor="end" font-size="11" letter-spacing="2">CABA / ARGENTINA</text>
 </g></svg>`;
   status.textContent = '';

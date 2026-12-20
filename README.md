@@ -10,7 +10,7 @@ python -m http.server 8000
 
 - Vista de moras: http://localhost:8000/?vista=moras. Prioriza tres moreras identificadas y abre su ubicación al tocar los puntos. No confirma que cada árbol dé fruto.
 - Mapa: http://localhost:8000/
-- El selector del póster también ofrece **Moreras (todas)**: agrupa registros de género `Morus`, sin sumar la morera de papel.
+- El selector del póster también ofrece **Moreras (todas)**: agrupa registros de género `Morus`, sin sumar la morera de papel. **Colorear por especie** conserva todos los puntos y cambia la leyenda. Los colores representan la identificación censal, no el fruto.
 - Póster inicial: http://localhost:8000/poster.html?species=jacaranda-mimosifolia
 - **Modo oscuro** sigue el tema del dispositivo al principio. El botón guarda tu elección para el mapa y el editor de póster en ese navegador; el SVG y la impresión conservan la paleta que elijas.
 - El mapa empieza con Jacarandá y solo carga el archivo de plazas/parques. Activá **Árboles de vereda** para cargar la segunda capa. Los puntos se dibujan en Canvas de Leaflet.

@@ -32,3 +32,6 @@ main{padding:20px}
   [data-theme=dark] .note,[data-theme=dark] #status{color:#ccc0d2}
   [data-theme=dark] #poster svg{box-shadow:0 8px 32px #0006}
 }
+
+.species-color:not([hidden]){display:flex;align-items:center;gap:.35rem;padding:.45rem .25rem;align-self:end}
+.species-color input{accent-color:#874870}
