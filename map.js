@@ -5,6 +5,8 @@ const normalize = text => String(text ?? '').normalize('NFD').replace(/\p{M}/gu,
 const colors = ['#6a3093', '#006951', '#ae4427', '#164ba4', '#9a6b04', '#a42166'];
 const defaultSpecies = 'jacaranda-mimosifolia';
 const visibleLimit = 6;
+const fruitMode = new URLSearchParams(location.search).get('vista') === 'moras';
+const fruitCandidates = ['morus-nigra', 'morus-alba', 'morus-alba-var-pendula'];
 const rendered = typeof L === 'undefined' ? null : L.layerGroup();
 const selected = new Map();
 const requests = new Map();
@@ -87,7 +89,7 @@ function renderSelection() {
     item.append(button);
     byId('legend').append(item);
   }
-  byId('poster').href = `./poster.html?species=${encodeURIComponent(selected.keys().next().value ?? defaultSpecies)}`;
+  byId('poster').href = `./poster.html?species=${encodeURIComponent(fruitMode ? 'moreras' : (selected.keys().next().value ?? defaultSpecies))}`;
   renderResults();
   renderMap();
 }
@@ -107,14 +109,30 @@ async function renderMap() {
   byId('status').textContent = 'Cargando puntos…';
   try {
     const batches = await Promise.all([...selected.values()].flatMap(({ row, color }) =>
-      layers.map(async layer => ({layer, color, points: await getPoints(row, layer)}))));
+      layers.map(async layer => ({layer, color, row, points: await getPoints(row, layer)}))));
     if (token !== revision) return;
     const counts = {parks: 0, streets: 0};
     const radius = Number(byId('radius').value);
-    for (const {layer, color, points} of batches) {
+    for (const {layer, color, row, points} of batches) {
       counts[layer] += points.length;
       for (const point of points) {
-        L.circleMarker(point, { renderer: canvas, radius, fillColor: color, fillOpacity: layer === 'parks' ? .83 : .55, stroke: false, interactive: false }).addTo(rendered);
+        const marker = L.circleMarker(point, { renderer: canvas, radius, fillColor: color, fillOpacity: layer === 'parks' ? .83 : .65, stroke: false, interactive: fruitMode }).addTo(rendered);
+        if (fruitMode) {
+          marker.bindPopup(() => {
+            const content = document.createElement('div');
+            const title = document.createElement('strong');
+            title.textContent = row.name;
+            const detail = document.createElement('p');
+            detail.textContent = layer === 'parks' ? 'Espacio verde · fruto no verificado' : 'Vereda · fruto no verificado';
+            const link = document.createElement('a');
+            link.href = `https://www.openstreetmap.org/?mlat=${point[0]}&mlon=${point[1]}#map=19/${point[0]}/${point[1]}`;
+            link.textContent = 'Abrir ubicación';
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            content.append(title, detail, link);
+            return content;
+          });
+        }
       }
     }
     byId('status').textContent = counts.parks + counts.streets
@@ -141,6 +159,20 @@ async function init() {
     list = (await getJSON('./data/catalog.json')).map(row => ({
       ...row, search: normalize([row.name, row.scientific, ...(row.aliases ?? [])].join(' '))
     })).sort((a,b) => a.name.localeCompare(b.name, 'es'));
+    if (fruitMode) {
+      document.title = 'Dónde buscar moras · Buenos Aires';
+      byId('headline').textContent = 'Dónde buscar moras';
+      byId('intro').textContent = 'Morera negra, blanca y péndula registradas en el censo. Pueden dar fruto, pero no se registró cuáles fructifican. Tocá un punto para ver la ubicación.';
+      byId('mode-link').href = './';
+      byId('mode-link').textContent = 'Volver al mapa de todas las especies';
+      byId('streets').checked = true;
+      for (const [i,id] of fruitCandidates.entries()) {
+        const row = list.find(item => item.id === id);
+        if (row) selected.set(id, { row, color: colors[i] });
+      }
+      renderSelection();
+      return;
+    }
     const startingId = new URLSearchParams(location.search).get('species') ?? defaultSpecies;
     const startingSpecies = list.find(row => row.id === startingId);
     if (startingSpecies) choose(startingSpecies);

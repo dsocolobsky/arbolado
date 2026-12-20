@@ -8,6 +8,7 @@ Mapa estático del arbolado público y generador de pósteres vectoriales. No ne
 python -m http.server 8000
 ```
 
+- Vista de moras: http://localhost:8000/?vista=moras. Prioriza tres moreras identificadas y abre su ubicación al tocar los puntos. No confirma que cada árbol dé fruto.
 - Mapa: http://localhost:8000/
 - El selector del póster también ofrece **Moreras (todas)**: agrupa registros de género `Morus`, sin sumar la morera de papel.
 - Póster inicial: http://localhost:8000/poster.html?species=jacaranda-mimosifolia
