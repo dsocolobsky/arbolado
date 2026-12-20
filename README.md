@@ -12,6 +12,7 @@ python -m http.server 8000
 - Mapa: http://localhost:8000/
 - El selector del póster también ofrece **Moreras (todas)**: agrupa registros de género `Morus`, sin sumar la morera de papel.
 - Póster inicial: http://localhost:8000/poster.html?species=jacaranda-mimosifolia
+- **Modo oscuro** sigue el tema del dispositivo al principio. El botón guarda tu elección para el mapa y el editor de póster en ese navegador; el SVG y la impresión conservan la paleta que elijas.
 - El mapa empieza con Jacarandá y solo carga el archivo de plazas/parques. Activá **Árboles de vereda** para cargar la segunda capa. Los puntos se dibujan en Canvas de Leaflet.
 - **Crear póster** abre la primera especie seleccionada, con ambas fuentes, independientemente de las capas del mapa. El póster permite cambiar la especie, la paleta y el tamaño de los puntos; **Imprimir / guardar PDF** usa A3 vertical. Para una imprenta o para editar, descargá el **SVG** a escala A3.
 

@@ -20,3 +20,15 @@ main{padding:20px}
   #poster{margin:0;max-width:none;width:297mm;height:420mm;break-inside:avoid}
   #poster svg{width:297mm;height:420mm;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+
+#theme-toggle[aria-pressed=true]{background:#d7b7e9;color:#281b30;border-color:#d7b7e9}
+@media screen{
+  :root[data-theme=dark]{color-scheme:dark}
+  [data-theme=dark] body{background:#201b25;color:#f0e9f2}
+  [data-theme=dark] .tools{background:#2b2331}
+  [data-theme=dark] .tools a{color:#dcbcf0}
+  [data-theme=dark] select,[data-theme=dark] button{background:#392e42;border-color:#665773;color:#f0e9f2}
+  [data-theme=dark] .actions button:last-child{background:#d7b7e9;color:#281b30;border-color:#d7b7e9}
+  [data-theme=dark] .note,[data-theme=dark] #status{color:#ccc0d2}
+  [data-theme=dark] #poster svg{box-shadow:0 8px 32px #0006}
+}

@@ -3,6 +3,9 @@
 const byId = id => document.getElementById(id);
 const normalize = text => String(text ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 const colors = ['#6a3093', '#006951', '#ae4427', '#164ba4', '#9a6b04', '#a42166'];
+const darkColors = ['#c79af3', '#5ce0b3', '#ff9d7b', '#8abaff', '#ffd477', '#f48bc9'];
+const displayColor = color => document.documentElement.dataset.theme === 'dark'
+  ? darkColors[colors.indexOf(color)] || color : color;
 const defaultSpecies = 'jacaranda-mimosifolia';
 const visibleLimit = 6;
 const fruitMode = new URLSearchParams(location.search).get('vista') === 'moras';
@@ -80,7 +83,7 @@ function renderSelection() {
     button.setAttribute('aria-label', `Quitar ${row.name}`);
     const swatch = document.createElement('span');
     swatch.className = 'swatch';
-    swatch.style.backgroundColor = color;
+    swatch.style.backgroundColor = displayColor(color);
     const close = document.createElement('span');
     close.textContent = '×';
     close.setAttribute('aria-hidden', 'true');
@@ -116,7 +119,7 @@ async function renderMap() {
     for (const {layer, color, row, points} of batches) {
       counts[layer] += points.length;
       for (const point of points) {
-        const marker = L.circleMarker(point, { renderer: canvas, radius, fillColor: color, fillOpacity: layer === 'parks' ? .83 : .65, stroke: false, interactive: fruitMode }).addTo(rendered);
+        const marker = L.circleMarker(point, { renderer: canvas, radius, fillColor: displayColor(color), fillOpacity: layer === 'parks' ? .83 : .65, stroke: false, interactive: fruitMode }).addTo(rendered);
         if (fruitMode) {
           marker.bindPopup(() => {
             const content = document.createElement('div');
@@ -186,4 +189,5 @@ async function init() {
 byId('query').addEventListener('input', renderResults);
 if (rendered) for (const id of ['parks', 'streets']) byId(id).addEventListener('change', renderMap);
 byId('radius').addEventListener('input', event => rendered?.eachLayer(layer => layer.setRadius(Number(event.target.value))));
+window.addEventListener('arbolado-theme', () => { if (map) renderSelection(); });
 init();

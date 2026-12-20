@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Póster · Arbolado de Buenos Aires</title>
+<script src="./theme.js"></script>
 <link rel="stylesheet" href="./poster.css">
 <script type="module" src="./poster.js"></script>
 </head>
 <body>
 <header class="tools">
   <a href="./">← Volver al mapa</a>
+  <button id="theme-toggle" type="button" aria-pressed="false" hidden>Modo oscuro</button>
   <div class="fields">
     <label>Especie <select id="species" disabled><option>Cargando…</option></select></label>
     <label>Paleta <select id="palette"><option value="lila">Tinta violeta</option><option value="mora">Tinta mora</option><option value="atlas">Atlas nocturno</option></select></label>
