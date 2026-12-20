@@ -4,6 +4,7 @@ const status = byId('status'), poster = byId('poster'), save = byId('save'), pri
 const initialId = new URLSearchParams(location.search).get('species') || 'jacaranda-mimosifolia';
 const palettes = {
   lila: { paper:'#f9f4ed', city:'#eeebe3', road:'#a6a0aa', edge:'#5c5369', ink:'#292134', accent:'#693688', park:'#612d83', street:'#8248ae' },
+  mora: { paper:'#f9f4ed', city:'#eeebe3', road:'#a6a0aa', edge:'#65525d', ink:'#32242d', accent:'#743451', park:'#722344', street:'#914461' },
   atlas: { paper:'#171927', city:'#212536', road:'#677082', edge:'#b8aec9', ink:'#f5eee5', accent:'#dcc3ff', park:'#f5d7ff', street:'#b68cea' }
 };
 const count = new Intl.NumberFormat('es-AR', {minimumGroupingDigits: 1});
@@ -28,8 +29,14 @@ async function json(url) {
 let entries, map, points, request = 0;
 async function init() {
   [entries,map] = await Promise.all([json('./data/catalog.json'),json('./data/basemap.json')]);
+  const mulberries = entries.filter(t => /^Morus(?:\s|$)/i.test(t.scientific));
+  if (mulberries.length) entries.push({
+    id: 'moreras', name: 'Moreras (todas)', scientific: 'Morus spp.',
+    members: mulberries
+  });
   species.replaceChildren(...[...entries].sort((a,b) => a.name.localeCompare(b.name,'es')).map(t => new Option(t.name, t.id)));
   species.value = entries.some(t => t.id === initialId) ? initialId : entries.find(t => t.id === 'jacaranda-mimosifolia')?.id || entries[0].id;
+  if (species.value === 'moreras') palette.value = 'mora';
   species.disabled = false;
   await loadSpecies();
 }
@@ -44,7 +51,11 @@ async function loadSpecies() {
   const url = new URL(location.href); url.searchParams.set('species',entry.id);
   history.replaceState(null,'',url);
   try {
-    const [p,s] = await Promise.all(['parks','streets'].map(layer => entry[layer] ? json('./data/species/'+entry.id+'-'+layer+'.json') : []));
+    const [p,s] = await Promise.all(['parks','streets'].map(async layer => {
+      const parts = await Promise.all((entry.members || [entry]).filter(t => t[layer])
+        .map(t => json('./data/species/'+t.id+'-'+layer+'.json')));
+      return parts.flat();
+    }));
     if (request !== id) return;
     points = {entry,p,s}; render();
     save.disabled = print.disabled = false;
@@ -83,7 +94,7 @@ function render() {
   const outline=map.boundary.flat().map(ring=>pathLine(ring)+'Z').join('');
   const roads=map.streets.map(pathLine).join('');
   const dots=(data,r)=>data.map(([lat,lon])=>{const [x,y]=project(lon,lat);return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>';}).join('');
-  const title = entry.id === 'jacaranda-mimosifolia' ? 'Jacarandás' : entry.name;
+  const title = entry.id === 'jacaranda-mimosifolia' ? 'Jacarandás' : entry.id === 'moreras' ? 'Moreras' : entry.name;
   const titleSize = Math.max(25,Math.min(82,1240/title.length));
   poster.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="svg-title svg-desc" viewBox="0 0 ${W} ${H}" width="297mm" height="420mm" font-family="Georgia,serif">
 <title id="svg-title">${esc(title)} de Buenos Aires</title><desc id="svg-desc">Mapa de arbolado público: ${count.format(p.length+s.length)} registros con coordenadas de los censos abiertos.</desc>
