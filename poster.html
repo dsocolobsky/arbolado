@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Póster · Arbolado de Buenos Aires</title>
+<link rel="stylesheet" href="./poster.css">
+<script type="module" src="./poster.js"></script>
+</head>
+<body>
+<header class="tools">
+  <a href="./">← Volver al mapa</a>
+  <div class="fields">
+    <label>Especie <select id="species" disabled><option>Cargando…</option></select></label>
+    <label>Paleta <select id="palette"><option value="lila">Tinta violeta</option><option value="atlas">Atlas nocturno</option></select></label>
+    <label>Puntos <select id="density"><option value=".75">Finos</option><option value="1" selected>Medianos</option><option value="1.45">Grandes</option></select></label>
+  </div>
+  <div class="actions"><button id="save" disabled>Descargar SVG</button><button id="print" disabled>Imprimir / PDF</button></div>
+</header>
+<main>
+  <p id="status" role="status">Cargando los datos del censo…</p>
+  <div id="poster"></div>
+  <p class="note">Póster vectorial A3 vertical. Para guardar un PDF, elegí A3, sin márgenes y sin encabezados ni pies del navegador.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,36 @@
+:root{color-scheme:light;--paper:#f9f7f0;--ink:#18332a;--muted:#4d6259;--line:#dadfd2;--green:#255443}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1500px;margin:auto;padding:clamp(16px,3vw,44px)}
+header{margin-bottom:24px}
+.eyebrow{font-size:.72rem;font-weight:750;letter-spacing:.17em;text-transform:uppercase;color:var(--green);margin:0}
+h1{font:700 clamp(2rem,5vw,4.25rem)/1.03 Georgia,serif;letter-spacing:-.035em;margin:.22em 0}
+.intro{margin:0;color:var(--muted)}
+.explorer{display:grid;grid-template-columns:minmax(250px,310px) minmax(0,1fr);border:1px solid var(--line);border-radius:17px;overflow:hidden;background:#fffdf9}
+aside{padding:18px 20px}
+h2{font-size:1.05rem;margin:0 0 .7rem}
+label,legend{font-size:.83rem;font-weight:650}
+label[for]{display:block;margin-bottom:.35rem}
+#query{width:100%;padding:.62rem .55rem;border:1px solid #abb7aa;border-radius:7px;font:inherit;color:inherit}
+fieldset{padding:.6rem 0;border:0;border-top:1px solid var(--line);margin:1rem 0 .6rem}
+fieldset label{display:block;margin:.3rem 0}
+input[type=checkbox],input[type=range]{accent-color:var(--green)}
+#radius{width:100%;margin:0}
+#results,#legend{padding:0;margin:.35rem 0;list-style:none}
+#results:empty,#legend:empty{display:none}
+#results{max-height:168px;overflow:auto}
+#results button,#legend button{display:block;width:100%;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:.4rem .45rem;border:0;border-radius:5px;background:transparent}
+#results button:hover,#legend button:hover{background:#e9efe5}
+#results small{display:block;color:var(--muted)}
+#legend button{display:flex;gap:.5em;align-items:center}
+#legend button span:last-child{margin-left:auto}
+.swatch{flex:0 0 10px;width:10px;height:10px;border-radius:50%}
+#status,.hint,footer{font-size:.79rem;color:var(--muted)}
+#status{min-height:1.2em}
+.poster{border-radius:7px;color:white;background:var(--green);padding:.6rem .8rem;font-weight:700;text-decoration:none;display:flex;justify-content:space-between}
+.poster:hover{background:#193f31}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #4e8272;outline-offset:2px}
+#map{min-height:610px;background:#e3e8dd}
+footer{margin-top:13px}
+footer a{color:inherit}
+@media(max-width:680px){.explorer{display:flex;flex-direction:column}#map{min-height:400px;height:60svh}aside{padding:14px}}

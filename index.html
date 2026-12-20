@@ -1,46 +1,38 @@
 <!doctype html>
 <html lang="es">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="/arbolado/lib/pico.min.css">
-  <link rel="stylesheet" href="/arbolado/lib/chosen.css" />
-  <title>Arbolado de CABA</title>
-  <script type="module" crossorigin src="/arbolado/assets/index-17jUYm9W.js"></script>
-  <link rel="stylesheet" crossorigin href="/arbolado/assets/index-B04K70b0.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbolado de Buenos Aires</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="./map.css">
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script defer src="./map.js"></script>
 </head>
-
 <body>
-  <main class="container-fluid">
-    <h1>Arbolado público en Ciudad de Buenos Aires </h1>
-    <div id="grid" class="grid">
-      <div>
-        <span aria-busy="true" id="loading">Cargando data...</span>
-        <div id="dropdown">
-          <label for="species">Especies:</label>
-          <small>Elegir muchas especies puede causar problemas de rendimiento</small>
-        </div>
-      </div>
-      <div>
-        <div id="slidercontainer" class="slidercontainer">
-          <label for="slider">Tamaño:</label>
-          <input type="range" min="1" max="100" value="1" step="10" class="slider" id="slider">
-        </div>
-      </div>
-    </div>
-    <select id="select-especie" multiple data-placeholder="Elige especies">
-    </select>
-    <p id="legend-nombres"></p>
-    <div id="map"></div>
-  </main>
-  <footer>
-    <small>Dylan Socolobsky | Datos provenientes del <a href="https://data.buenosaires.gob.ar/">Gobierno de la Ciudad de
-        Buenos Aires</a>. Mapa cortesía de <a href="https://openstreetmap.org/#">OpenStreetMap</a></small>
-  </footer>
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-  <script src="/arbolado/lib/chosen.jquery.min.js"></script>
+<main>
+<header><p class="eyebrow">Buenos Aires · Atlas urbano</p><h1>Árboles de la ciudad</h1><p class="intro">Explorá las especies registradas en calles, plazas y parques de CABA.</p></header>
+<section class="explorer" aria-label="Explorador de arbolado">
+<aside aria-label="Filtros del mapa">
+<h2>Qué mostrar</h2>
+<label for="query">Buscá por nombre común o científico</label>
+<input id="query" type="search" placeholder="Ej.: jacarandá, lapacho…" autocomplete="off">
+<ul id="results" aria-label="Resultados de búsqueda"></ul>
+<ul id="legend" aria-label="Especies seleccionadas"></ul>
+<fieldset>
+<legend>Ubicación</legend>
+<label><input id="parks" type="checkbox" checked> Plazas y parques</label>
+<label><input id="streets" type="checkbox"> Árboles de vereda</label>
+</fieldset>
+<label for="radius">Tamaño de los puntos</label>
+<input id="radius" type="range" min="1" max="6" value="2">
+<p id="status" role="status" aria-live="polite">Cargando especies…</p>
+<a class="poster" id="poster" href="./poster.html?species=jacaranda-mimosifolia">Crear póster <span aria-hidden="true">↗</span></a>
+<p class="hint">El póster incluye los árboles de vereda y de espacios verdes.</p>
+</aside>
+<div id="map" aria-label="Mapa de arbolado de la Ciudad de Buenos Aires"></div>
+</section>
+<footer>Registros históricos del <a href="https://data.buenosaires.gob.ar/dataset/arbolado-publico-lineal">GCBA (veredas)</a> y <a href="https://data.buenosaires.gob.ar/dataset/arbolado-espacios-verdes">GCBA (espacios verdes)</a>. No reflejan necesariamente el arbolado actual.</footer>
+</main>
 </body>
-
 </html>
